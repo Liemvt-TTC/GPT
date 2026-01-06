@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hồ sơ nộp - Sổ ghi chú & theo dõi</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="page">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand__icon">📁</span>
+          <div>
+            <h1>Sổ theo dõi hồ sơ</h1>
+            <p>Ghi chú, theo dõi tiến độ nộp</p>
+          </div>
+        </div>
+        <div class="summary">
+          <h2>Tổng quan</h2>
+          <div class="summary__grid">
+            <div class="summary__card">
+              <p class="summary__label">Tổng hồ sơ</p>
+              <p class="summary__value" id="total-count">0</p>
+            </div>
+            <div class="summary__card">
+              <p class="summary__label">Đang xử lý</p>
+              <p class="summary__value" id="processing-count">0</p>
+            </div>
+            <div class="summary__card">
+              <p class="summary__label">Đã duyệt</p>
+              <p class="summary__value" id="approved-count">0</p>
+            </div>
+            <div class="summary__card">
+              <p class="summary__label">Cần bổ sung</p>
+              <p class="summary__value" id="need-count">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="filter">
+          <h2>Bộ lọc</h2>
+          <div class="filter__controls">
+            <label>
+              Tìm kiếm nhanh
+              <input type="search" id="search-input" placeholder="Tên người nộp, mã hồ sơ..." />
+            </label>
+            <label>
+              Trạng thái
+              <select id="status-filter">
+                <option value="all">Tất cả</option>
+                <option value="processing">Đang xử lý</option>
+                <option value="approved">Đã duyệt</option>
+                <option value="need">Cần bổ sung</option>
+                <option value="rejected">Từ chối</option>
+              </select>
+            </label>
+            <label>
+              Ưu tiên
+              <select id="priority-filter">
+                <option value="all">Tất cả</option>
+                <option value="high">Cao</option>
+                <option value="medium">Trung bình</option>
+                <option value="low">Thấp</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="tips">
+          <h2>Mẹo nhanh</h2>
+          <ul>
+            <li>Chọn trạng thái để theo dõi tiến độ.</li>
+            <li>Gắn ưu tiên cho hồ sơ sắp tới hạn.</li>
+            <li>Ghi chú để nhắc việc bổ sung giấy tờ.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="hero">
+          <div>
+            <h2>Quản lý hồ sơ nộp</h2>
+            <p>
+              Theo dõi đầy đủ thông tin hồ sơ, cập nhật tiến độ, ghi chú và nhắc
+              việc cần hoàn thiện.
+            </p>
+          </div>
+          <div class="hero__tag">Đã đồng bộ cục bộ</div>
+        </section>
+
+        <section class="form-section">
+          <h3>Tạo hồ sơ mới</h3>
+          <form id="record-form">
+            <div class="form-grid">
+              <label>
+                Người nộp
+                <input type="text" name="applicant" required placeholder="Nguyễn Văn A" />
+              </label>
+              <label>
+                Mã hồ sơ
+                <input type="text" name="code" required placeholder="HS-2024-001" />
+              </label>
+              <label>
+                Ngày nộp
+                <input type="date" name="submittedAt" required />
+              </label>
+              <label>
+                Hạn xử lý
+                <input type="date" name="dueAt" required />
+              </label>
+              <label>
+                Trạng thái
+                <select name="status" required>
+                  <option value="processing">Đang xử lý</option>
+                  <option value="approved">Đã duyệt</option>
+                  <option value="need">Cần bổ sung</option>
+                  <option value="rejected">Từ chối</option>
+                </select>
+              </label>
+              <label>
+                Ưu tiên
+                <select name="priority" required>
+                  <option value="high">Cao</option>
+                  <option value="medium">Trung bình</option>
+                  <option value="low">Thấp</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Ghi chú
+              <textarea name="note" rows="3" placeholder="Nhập ghi chú chi tiết..."></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit">Lưu hồ sơ</button>
+              <button type="button" class="secondary" id="reset-form">
+                Xoá nhanh
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="list-section">
+          <div class="list-section__header">
+            <h3>Danh sách hồ sơ</h3>
+            <div class="list-section__actions">
+              <button class="secondary" id="clear-filter">Bỏ lọc</button>
+              <button class="danger" id="clear-all">Xoá tất cả</button>
+            </div>
+          </div>
+          <div id="records" class="records"></div>
+        </section>
+      </main>
+    </div>
+
+    <template id="record-template">
+      <article class="record">
+        <header class="record__header">
+          <div>
+            <h4 class="record__name"></h4>
+            <p class="record__code"></p>
+          </div>
+          <span class="record__status"></span>
+        </header>
+        <div class="record__meta">
+          <span class="record__badge"></span>
+          <span class="record__date"></span>
+          <span class="record__due"></span>
+        </div>
+        <p class="record__note"></p>
+        <div class="record__footer">
+          <select class="record__status-select">
+            <option value="processing">Đang xử lý</option>
+            <option value="approved">Đã duyệt</option>
+            <option value="need">Cần bổ sung</option>
+            <option value="rejected">Từ chối</option>
+          </select>
+          <button class="record__delete">Xoá</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
